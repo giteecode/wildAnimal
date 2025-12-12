@@ -1,0 +1,363 @@
+<template>
+<div>
+  <el-dialog title="新增门票" width="40%" :destroy-on-close="true" :visible.sync="addVisible" :before-close="handleClose">
+    <el-form :model="form" :rules="rules" ref="ruleForm">
+      <el-row :gutter="10">
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                名称:
+                </span>
+            <div style="width:100%">
+                <el-form-item prop="name" style="margin-bottom:0">
+                    <el-input v-model="form.name" size="mini" placeholder="请输入名称" autocomplete="off"></el-input>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                适用人数:
+                </span>
+            <div style="width:100%">
+                <el-form-item prop="people" style="margin-bottom:0">
+                    <el-input v-model="form.people" size="mini" placeholder="请输入适用人数" autocomplete="off"></el-input>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                价格:
+                </span>
+            <div style="width:100%">
+                <el-form-item prop="price" style="margin-bottom:0">
+                    <el-input type="number" v-model="form.price" size="mini" placeholder="请输入价格" autocomplete="off"></el-input>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                数量:
+                </span>
+            <div style="width:100%">
+                <el-form-item prop="num" style="margin-bottom:0">
+                    <el-input type="number" v-model="form.num" size="mini" placeholder="请输入数量" autocomplete="off"></el-input>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">购买须知:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.butNotice"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">使用说明:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.useNotice"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">费用说明:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.moneyNotice"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">其他说明:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.otherNotice"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">安全须知:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.security"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                图片:
+                </span>
+            <div style="width:100%">
+              <el-form-item prop="image" style="margin-bottom:0">
+                <el-upload
+                  :file-list="fileList"
+                  ref="upload"
+                  :action="uploadImageUrl()"
+                  accept="image/*"
+                  :multiple="false"
+                  :limit="5"
+                  :before-upload="beforeAvatorUpload"
+                  list-type="picture-card"
+                  :on-preview="handlePictureCardPreview"
+                  :on-exceed="handleExceed"
+                  :on-success="handleAvatorSuccess"
+                  :on-remove="handleRemove">
+                  <i class="el-icon-plus"></i>
+                </el-upload>
+                <el-dialog :visible.sync="dialogVisible">
+                  <img width="100%" :src="dialogImageUrl" alt="">
+                </el-dialog>
+              </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">介绍:</span>
+            <div style="width:100%">
+                <el-input type="textarea" v-model="form.introduce"></el-input>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">开始时间:</span>
+            <div style="width:100%">
+                <el-form-item prop="startTime" style="margin-bottom:0">
+                    <el-date-picker size="mini"
+                    v-model="form.startTime"
+                    type="date"
+                    placeholder="预约开始时间">
+                    </el-date-picker>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">结束时间:</span>
+            <div style="width:100%">
+                <el-form-item prop="endTime" style="margin-bottom:0">
+                    <el-date-picker size="mini"
+                    v-model="form.endTime"
+                    type="date"
+                    placeholder="预约结束时间">
+                    </el-date-picker>
+                </el-form-item>
+            </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <span class="search-title">
+                备注:
+                </span>
+            <div style="width:100%">
+                <el-form-item prop="remark" style="margin-bottom:0">
+                    <el-input type="textarea" v-model="form.remark" size="mini" placeholder="请输入备注" autocomplete="off"></el-input>
+                </el-form-item>
+            </div>
+        </el-col>
+      </el-row>
+    </el-form>
+    <div slot="footer" class="dialog-footer">
+      <el-button size="mini" type="primary" @click="submit">确 定</el-button>
+      <el-button size="mini" @click="handleClose">取 消</el-button>
+    </div>
+  </el-dialog>
+</div>
+</template>
+
+<script>
+  import {mixin} from "../../../minix";
+  import {saveDataTicket} from '../../../api/api'
+  export default {
+    mixins: [mixin],
+    data() {
+      return{
+        editorOption: {
+          placeholder: "请输入文字内容",
+          modules: { 
+            toolbar: {
+                container: [
+                    ["bold", "italic", "underline", "strike"], 
+                    ["blockquote", "code-block"], 
+                    [{ header: 1 }, { header: 2 }], 
+                    [{ list: "ordered" }, { list: "bullet" }], 
+                    [{ script: "sub" }, { script: "super" }], 
+                    [{ indent: "-1" }, { indent: "+1" }], 
+                    [{ direction: "rtl" }], 
+                    [{ size: ["small", false, "large", "huge"] }], 
+                    [{ header: [1, 2, 3, 4, 5, 6, false] }], 
+                    [{ color: [] }, { background: [] }], 
+                    [{ font: [] }], [{ align: [] }], 
+                    ["clean"], ["image"]
+                ],
+                handlers: {
+                    'image': function ( value ) {
+                        if ( value ) {
+                            // 触发上传插件
+                            document.querySelector('.Quill-uploader .el-upload__input').click()
+                        } else {
+                            this.quill.format( 'image', false );
+                        }
+                    }
+                }
+            },
+            syntax: { 
+                highlight: text => { 
+                    return hljs.highlightAuto(text).value; // 这里就是代码高亮需要配置的地方 
+                }
+            }
+          }
+        },
+        fileList: [],
+        dialogImageUrl: '',
+        dialogVisible: false,
+        formLabelWidth: '80px',
+        form: {
+          name: "",
+          people: "",
+          price: "",
+          num: "",
+          butNotice: "",
+          useNotice: "",
+          moneyNotice: "",
+          otherNotice: "",
+          security: "",
+          image: "",
+          introduce: "",
+          startTime: "",
+          endTime: "",
+          remark: "",
+        },
+        rules: {
+          name: [
+            { required: true, message: '请输入名称', trigger: 'blur' },
+          ],
+          people: [
+            { required: true, message: '请输入适用人数', trigger: 'blur' },
+          ],
+          price: [
+            { required: true, message: '请输入价格', trigger: 'blur' },
+          ],
+          num: [
+            { required: true, message: '请输入数量', trigger: 'blur' },
+          ],
+          butNotice: [
+            { required: true, message: '请输入购买须知', trigger: 'blur' },
+          ],
+          useNotice: [
+            { required: true, message: '请输入使用说明', trigger: 'blur' },
+          ],
+          moneyNotice: [
+            { required: true, message: '请输入费用说明', trigger: 'blur' },
+          ],
+          otherNotice: [
+            { required: true, message: '请输入其他说明', trigger: 'blur' },
+          ],
+          security: [
+            { required: true, message: '请输入安全须知', trigger: 'blur' },
+          ],
+          introduce: [
+            { required: true, message: '请输入介绍', trigger: 'blur' },
+          ],
+          startTime: [
+            { required: true, message: '请输入预约开始时间', trigger: 'blur' },
+          ],
+          endTime: [
+            { required: true, message: '请输入预约结束时间', trigger: 'blur' },
+          ],
+        },
+      }
+    },
+    props: ['addVisible'],
+    methods: {
+      handleAvatorSuccess(res) {
+        let _this = this;
+        if(res.code == 1000){
+            _this.$message({
+              type: 'success',
+              message: '上传成功!'
+            });
+            this.fileList.push({url:this.$store.state.configure.HOST + res.message})
+        }else{
+          _this.$notify.error({
+            title: '错误',
+            message: res.message
+          });
+        }
+      },
+      handleRemove(file, fileList) {
+        this.fileList = fileList
+      },
+      handlePictureCardPreview(file) {
+        this.dialogImageUrl = file.url;
+        this.dialogVisible = true;
+      },
+      submit() {
+        if (this.fileList.length <= 0) {
+            this.$notify({
+                title: '请上传图片',
+                type: 'warning'
+            });
+            return
+        }
+        this.$refs["ruleForm"].validate((valid) => {
+          if (valid) {
+            var file = []
+            for(let i = 0;i < this.fileList.length;i++) {
+                file.push(this.fileList[i].url)
+            }
+            this.form.image = file.join(",")
+            saveDataTicket(this.form).then(res => {
+              if(res.code == 1000) {
+                this.$notify.success({
+                  title: '成功',
+                  message: "保存成功"
+                });
+                this.handleClose();
+              } else {
+                this.$notify.error({
+                  title: '错误',
+                  message: res.message
+                });
+              }
+            })
+          } else {
+            return false;
+          }
+        });
+      },
+      handleClose() {
+        this.form = {
+          name: "",
+          people: "",
+          price: "",
+          num: "",
+          butNotice: "",
+          useNotice: "",
+          moneyNotice: "",
+          otherNotice: "",
+          security: "",
+          image: "",
+          introduce: "",
+          startTime: "",
+          endTime: "",
+          remark: "",
+        },
+        this.fileList = []
+        this.$emit("addFalse")
+      },
+     
+    },
+    created() {
+     
+    },
+    mounted() {
+      
+    }
+ }
+</script>
+
+<style lang=scss scoped>
+  .el-col {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      margin-top: 12px
+  }
+  .search-title {
+      font-family: '黑体';
+      float: right;
+      white-space: nowrap;
+      font-size: 14px;
+      width: 84px;
+      text-align: right;
+  }
+  .el-tree {
+      border: 1px solid #BDC1C9;
+  }
+</style>
